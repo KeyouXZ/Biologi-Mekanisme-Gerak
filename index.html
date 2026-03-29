@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Simulasi Gerak Otot Sinergis & Antagonis - SMA N 1 Jetis Kelas XI 4 Kelompok 5</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        :root {
+            --primary: #667eea;
+            --secondary: #764ba2;
+            --danger: #e74c3c;
+            --info: #3498db;
+            --purple: #9b59b6;
+            --purple-dark: #8e44ad;
+            --bg: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        
+        html {
+            font-size: 16px;
+            scroll-behavior: smooth;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--bg);
+            min-height: 100vh;
+            min-height: 100dvh;
+            padding: clamp(10px, 3vw, 20px);
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            border-radius: clamp(12px, 3vw, 24px);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+        
+        /* Header - Responsive */
+        .header {
+            background: var(--bg);
+            color: white;
+            padding: clamp(20px, 5vw, 40px) clamp(15px, 4vw, 30px);
+            text-align: center;
+            position: relative;
+        }
+        
+        .header h1 {
+            font-size: clamp(1.3rem, 5vw, 2.2rem);
+            margin-bottom: 8px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+            line-height: 1.3;
+        }
+        
+        .header p {
+            font-size: clamp(0.85rem, 2.5vw, 1rem);
+            opacity: 0.95;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        /* Tab Navigation - Responsive & Scrollable */
+        .tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+            overflow-x: auto;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .tabs::-webkit-scrollbar {
+            display: none;
+        }
+        
+        .tab {
+            flex: 1;
+            min-width: 120px;
+            padding: clamp(15px, 4vw, 20px) clamp(10px, 3vw, 20px);
+            text-align: center;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            border: none;
+            background: transparent;
+            font-size: clamp(0.85rem, 2.5vw, 1rem);
+            white-space: nowrap;
+            position: relative;
+        }
+        
+        .tab:hover, .tab:active {
+            background: #e9ecef;
+        }
+        
+        .tab.active {
+            background: white;
+            color: var(--primary);
+        }
+        
+        .tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 20%;
+            right: 20%;
+            height: 3px;
+            background: var(--primary);
+            border-radius: 3px 3px 0 0;
+        }
+        
+        .tab-icon {
+            font-size: clamp(1.2rem, 4vw, 1.5rem);
+            display: block;
+            margin-bottom: 5px;
+        }
+        
+        /* Content Area */
+        .content {
+            padding: clamp(15px, 4vw, 30px);
+        }
+        
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Split Layout - Responsive Grid */
+        .split-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: clamp(20px, 4vw, 30px);
+            align-items: start;
+        }
+        
+        @media (min-width: 968px) {
+            .split-layout {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        
+        /* Visualization Box - Fully Responsive */
+        .viz-box {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: clamp(12px, 3vw, 20px);
+            padding: clamp(15px, 4vw, 25px);
+            text-align: center;
+            position: relative;
+            min-height: auto;
+            aspect-ratio: 1 / 1.1;
+            max-height: 600px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+        
+        @media (min-width: 968px) {
+            .viz-box {
+                aspect-ratio: 1 / 1.2;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .viz-box {
+                aspect-ratio: 1 / 1.3;
+            }
+        }
+        
+        .viz-title {
+            font-size: clamp(1rem, 3.5vw, 1.3rem);
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: clamp(10px, 3vw, 20px);
+            line-height: 1.3;
+        }
+        
+        /* Arm Container - Responsive SVG */
+        .arm-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            max-width: min(350px, 80vw);
+            max-height: min(400px, 60vh);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .arm-container svg {
+            width: 100%;
+            height: 100%;
+            max-width: 100%;
+            max-height: 100%;
+        }
+        
+        /* Muscle Styles */
+        .muscle {
+            transition: all 0.5s ease;
+            cursor: pointer;
+        }
+        
+        .muscle:hover {
+            filter: brightness(1.15);
+        }
+        
+        .biceps {
+            fill: url(#bicepsGradient);
+            stroke: var(--danger);
+            stroke-width: 2;
+        }
+        
+        .triceps {
+            fill: url(#tricepsGradient);
+            stroke: var(--info);
+            stroke-width: 2;
+        }
+        
+        .bone {
+            fill: #ecf0f1;
+            stroke: #bdc3c7;
+            stroke-width: 3;
+        }
+        
+        .joint {
+            fill: #f39c12;
+            stroke: #e67e22;
+            stroke-width: 2;
+        }
+        
+        .contracted {
+            filter: brightness(1.3) drop-shadow(0 0 10px rgba(231, 76, 60, 0.5));
+        }
+        
+        .relaxed {
+            opacity: 0.6;
+            filter: grayscale(0.3);
+        }
+        
+        /* Sinergis Specific */
+        .forearm-sinergis {
+            transform-origin: 175px 190px;
+            transition: transform 0.5s ease;
+        }
+        
+        .pronator-teres {
+            fill: url(#pronatorGradient1);
+            stroke: var(--purple);
+            stroke-width: 2;
+        }
+        
+        .pronator-quadratus {
+            fill: url(#pronatorGradient2);
+            stroke: var(--purple-dark);
+            stroke-width: 2;
+        }
+        
+        .hand-palm {
+            fill: #f39c12;
+            stroke: #e67e22;
+            stroke-width: 2;
+            transition: all 0.5s ease;
+        }
+        
+        /* Position Indicator */
+        .position-indicator {
+            position: absolute;
+            top: clamp(8px, 2vw, 12px);
+            right: clamp(8px, 2vw, 12px);
+            background: rgba(255,255,255,0.95);
+            padding: clamp(6px, 2vw, 10px) clamp(10px, 3vw, 15px);
+            border-radius: 20px;
+            font-size: clamp(0.75rem, 2.5vw, 0.9rem);
+            font-weight: 600;
+            color: var(--primary);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            z-index: 10;
+        }
+        
+        /* Controls - Responsive */
+        .controls {
+            background: white;
+            border-radius: clamp(12px, 3vw, 20px);
+            padding: clamp(20px, 5vw, 30px);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+        
+        .control-group {
+            margin-bottom: clamp(20px, 4vw, 25px);
+        }
+        
+        .control-label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: clamp(8px, 2vw, 12px);
+            color: #555;
+            font-size: clamp(0.9rem, 2.5vw, 1rem);
+        }
+        
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: clamp(10px, 3vw, 15px);
+            flex-wrap: wrap;
+        }
+        
+        .slider-container span {
+            font-size: clamp(0.8rem, 2.5vw, 0.9rem);
+            color: #666;
+            white-space: nowrap;
+        }
+        
+        input[type="range"] {
+            flex: 1;
+            min-width: 100px;
+            height: clamp(8px, 2vw, 12px);
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            border-radius: 10px;
+            outline: none;
+            -webkit-appearance: none;
+            cursor: pointer;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: clamp(20px, 6vw, 28px);
+            height: clamp(20px, 6vw, 28px);
+            background: white;
+            border: 3px solid var(--primary);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+            transition: transform 0.2s;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+        }
+        
+        input[type="range"]::-moz-range-thumb {
+            width: clamp(20px, 6vw, 28px);
+            height: clamp(20px, 6vw, 28px);
+            background: white;
+            border: 3px solid var(--primary);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: clamp(8px, 2vw, 12px);
+            margin-top: clamp(12px, 3vw, 15px);
+            flex-wrap: wrap;
+        }
+        
+        button {
+            flex: 1;
+            min-width: 100px;
+            padding: clamp(10px, 3vw, 14px) clamp(15px, 4vw, 24px);
+            border: none;
+            border-radius: clamp(8px, 2vw, 12px);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: clamp(0.85rem, 2.5vw, 0.95rem);
+            touch-action: manipulation;
+        }
+        
+        button:active {
+            transform: scale(0.98);
+        }
+        
+        .btn-primary {
+            background: var(--bg);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #e9ecef;
+            color: #555;
+        }
+        
+        .btn-secondary:hover {
+            background: #dee2e6;
+        }
+        
+        /* Status Box - Responsive Grid */
+        .status-box {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: clamp(10px, 3vw, 15px);
+            margin-top: clamp(15px, 4vw, 20px);
+        }
+        
+        .status-item {
+            padding: clamp(12px, 3vw, 18px);
+            border-radius: clamp(8px, 2vw, 12px);
+            text-align: center;
+            transition: all 0.3s;
+        }
+        
+        .status-item.active {
+            transform: scale(1.03);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        
+        .status-biceps {
+            background: #fee;
+            border: 2px solid var(--danger);
+        }
+        
+        .status-triceps {
+            background: #e3f2fd;
+            border: 2px solid var(--info);
+        }
+        
+        .status-pronator1 {
+            background: #f3e5f5;
+            border: 2px solid var(--purple);
+        }
+        
+        .status-pronator2 {
+            background: #f3e5f5;
+            border: 2px solid var(--purple-dark);
+        }
+        
+        .status-title {
+            font-weight: 700;
+            font-size: clamp(0.8rem, 2.5vw, 0.95rem);
+            margin-bottom: 5px;
+        }
+        
+        .status-text {
+            font-size: clamp(0.75rem, 2.2vw, 0.85rem);
+            color: #666;
+            line-height: 1.4;
+        }
+        
+        /* Explanation - Responsive */
+        .explanation {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            border-left: 4px solid var(--primary);
+            padding: clamp(15px, 4vw, 25px);
+            border-radius: 0 clamp(10px, 3vw, 15px) clamp(10px, 3vw, 15px) 0;
+            margin-top: clamp(15px, 4vw, 25px);
+        }
+        
+        .explanation h3 {
+            color: var(--primary);
+            margin-bottom: clamp(8px, 2vw, 12px);
+            font-size: clamp(1rem, 3vw, 1.2rem);
+        }
+        
+        .explanation p, .explanation li {
+            font-size: clamp(0.85rem, 2.5vw, 0.95rem);
+            line-height: 1.7;
+            color: #555;
+        }
+        
+        .explanation ul {
+            margin-left: clamp(15px, 4vw, 25px);
+            margin-top: 10px;
+        }
+        
+        .explanation li {
+            margin-bottom: 8px;
+        }
+        
+        .highlight {
+            background: #fff3cd;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+        
+        /* Legend - Responsive Wrap */
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: clamp(15px, 4vw, 25px);
+            margin-top: clamp(12px, 3vw, 20px);
+            flex-wrap: wrap;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: clamp(0.8rem, 2.5vw, 0.9rem);
+        }
+        
+        .legend-color {
+            width: clamp(16px, 4vw, 22px);
+            height: clamp(16px, 4vw, 22px);
+            border-radius: 4px;
+            border: 2px solid;
+            flex-shrink: 0;
+        }
+        
+        /* Comparison Table - Responsive */
+        .comparison-section {
+            overflow-x: auto;
+            margin: 0 -15px;
+            padding: 0 15px;
+        }
+        
+        .comparison-table {
+            width: 100%;
+            min-width: 600px;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.08);
+            font-size: clamp(0.85rem, 2.5vw, 0.95rem);
+        }
+        
+        .comparison-table th {
+            background: var(--bg);
+            color: white;
+            padding: clamp(12px, 3vw, 18px);
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        .comparison-table td {
+            padding: clamp(12px, 3vw, 18px);
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .comparison-table tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .comparison-table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        /* Quiz Section - Responsive */
+        .quiz-box {
+            background: #f8f9fa;
+            border-radius: clamp(12px, 3vw, 20px);
+            padding: clamp(20px, 5vw, 30px);
+            margin-top: clamp(25px, 6vw, 40px);
+        }
+        
+        .quiz-question {
+            font-weight: 600;
+            margin-bottom: clamp(15px, 4vw, 20px);
+            color: #333;
+            font-size: clamp(0.95rem, 3vw, 1.1rem);
+            line-height: 1.5;
+        }
+        
+        .quiz-options {
+            display: grid;
+            gap: clamp(10px, 3vw, 12px);
+        }
+        
+        .quiz-option {
+            padding: clamp(12px, 3vw, 16px) clamp(15px, 4vw, 20px);
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: clamp(8px, 2vw, 12px);
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: clamp(0.85rem, 2.5vw, 0.95rem);
+            line-height: 1.5;
+            touch-action: manipulation;
+        }
+        
+        .quiz-option:hover, .quiz-option:active {
+            border-color: var(--primary);
+            background: #f0f4ff;
+        }
+        
+        .quiz-option.correct {
+            background: #d4edda;
+            border-color: #28a745;
+            color: #155724;
+        }
+        
+        .quiz-option.wrong {
+            background: #f8d7da;
+            border-color: #dc3545;
+            color: #721c24;
+        }
+        
+        #quizFeedback {
+            margin-top: clamp(12px, 3vw, 18px);
+            padding: clamp(12px, 3vw, 16px);
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: clamp(0.9rem, 2.5vw, 1rem);
+            line-height: 1.5;
+        }
+        
+        /* Landscape Mode Optimizations */
+        @media (max-height: 600px) and (orientation: landscape) {
+            .header {
+                padding: 15px;
+            }
+            
+            .header h1 {
+                font-size: 1.3rem;
+            }
+            
+            .viz-box {
+                aspect-ratio: 16 / 9;
+                max-height: 300px;
+            }
+            
+            .arm-container {
+                max-height: 250px;
+            }
+        }
+        
+        /* Large Screens */
+        @media (min-width: 1400px) {
+            .container {
+                max-width: 1600px;
+            }
+            
+            .split-layout {
+                gap: 50px;
+            }
+        }
+        
+        /* Touch Device Optimizations */
+        @media (pointer: coarse) {
+            .tab {
+                min-height: 60px;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+            }
+            
+            button {
+                min-height: 48px;
+            }
+            
+            .quiz-option {
+                min-height: 56px;
+                display: flex;
+                align-items: center;
+            }
+        }
+        
+        /* Print Styles */
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            
+            .container {
+                box-shadow: none;
+            }
+            
+            .tabs, .controls, .btn-group {
+                display: none;
+            }
+            
+            .tab-content {
+                display: block !important;
+                page-break-after: always;
+            }
+        }
+        
+        /* Reduced Motion */
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+        
+        /* Dark Mode Support */
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --card-bg: rgba(30, 41, 59, 0.95);
+            }
+            
+            body {
+                color: #e2e8f0;
+            }
+            
+            .controls, .comparison-table, .quiz-box {
+                background: #1e293b;
+                color: #e2e8f0;
+            }
+            
+            .explanation {
+                background: linear-gradient(135deg, rgba(102, 126, 234, 0.2) 0%, rgba(118, 75, 162, 0.2) 100%);
+            }
+            
+            .explanation p, .explanation li {
+                color: #cbd5e1;
+            }
+            
+            .control-label, .quiz-question {
+                color: #e2e8f0;
+            }
+            
+            .status-text {
+                color: #94a3b8;
+            }
+            
+            .slider-container span {
+                color: #94a3b8;
+            }
+            
+            .quiz-option {
+                background: #334155;
+                border-color: #475569;
+                color: #e2e8f0;
+            }
+        }
+    </style>
+<base target="_blank">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🎓 Simulasi Gerak Otot</h1>
+            <p>Belajar Gerak Sinergis & Antagonis dengan Interaktif | Biologi SMA N 1 Jetis Kelas XI 4 Kelompok 5</p>
+        </div>
+        
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('antagonis')">
+                <span class="tab-icon">⚔️</span>
+                <span>Antagonis</span>
+            </button>
+            <button class="tab" onclick="switchTab('sinergis')">
+                <span class="tab-icon">🤝</span>
+                <span>Sinergis</span>
+            </button>
+            <button class="tab" onclick="switchTab('comparison')">
+                <span class="tab-icon">📊</span>
+                <span>Perbandingan</span>
+            </button>
+        </div>
+        
+        <!-- Content -->
+        <div class="content">
+            <!-- TAB 1: GERAK ANTAGONIS -->
+            <div id="antagonis" class="tab-content active">
+                <div class="split-layout">
+                    <!-- Visualisasi -->
+                    <div class="viz-box">
+                        <div class="viz-title">Gerak Antagonis: Bisep vs Trisep</div>
+                        <div class="position-indicator" id="posIndicatorAnt">Posisi: Netral</div>
+                        <div class="arm-container">
+                            <svg viewBox="0 0 350 400" preserveAspectRatio="xMidYMid meet">
+                                <defs>
+                                    <linearGradient id="bicepsGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" style="stop-color:#ff6b6b;stop-opacity:0.8" />
+                                        <stop offset="100%" style="stop-color:#ee5a5a;stop-opacity:0.6" />
+                                    </linearGradient>
+                                    <linearGradient id="tricepsGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" style="stop-color:#74b9ff;stop-opacity:0.8" />
+                                        <stop offset="100%" style="stop-color:#0984e3;stop-opacity:0.6" />
+                                    </linearGradient>
+                                </defs>
+                                
+                                <!-- Tulang Lengan Atas -->
+                                <rect x="155" y="50" width="40" height="140" rx="10" class="bone"/>
+                                
+                                <!-- Kelompok Lengan Bawah -->
+                                <g id="forearmAntagonis" transform="rotate(0, 175, 190)">
+                                    <!-- Tulang Lengan Bawah -->
+                                    <rect x="160" y="190" width="30" height="150" rx="8" class="bone"/>
+                                    
+                                    <!-- Otot Bisep (Depan) -->
+                                    <path id="bicepsMuscle" class="muscle biceps" 
+                                          d="M 150 160 Q 130 190 150 220 Q 170 190 160 160 Z"/>
+                                    
+                                    <!-- Otot Trisep (Belakang) -->
+                                    <path id="tricepsMuscle" class="muscle triceps" 
+                                          d="M 200 160 Q 220 190 200 220 Q 180 190 190 160 Z"/>
+                                </g>
+                                
+                                <!-- Sendi Siku -->
+                                <circle cx="175" cy="190" r="20" class="joint"/>
+                                
+                                <!-- Label -->
+                                <text x="175" y="30" text-anchor="middle" fill="#555" font-size="12" font-weight="600">Lengan Atas</text>
+                                <text x="80" y="280" text-anchor="middle" fill="#555" font-size="12" font-weight="600">Lengan Bawah</text>
+                            </svg>
+                        </div>
+                        
+                        <div class="legend">
+                            <div class="legend-item">
+                                <div class="legend-color" style="background: #ff6b6b; border-color: #e74c3c;"></div>
+                                <span>Otot Bisep (Flektor)</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color" style="background: #74b9ff; border-color: #3498db;"></div>
+                                <span>Otot Trisep (Ekstensor)</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Kontrol & Penjelasan -->
+                    <div>
+                        <div class="controls">
+                            <div class="control-group">
+                                <label class="control-label">🎮 Kontrol Gerakan Lengan</label>
+                                <div class="slider-container">
+                                    <span>Fleksi (Tekuk)</span>
+                                    <input type="range" id="sliderAntagonis" min="0" max="100" value="0" oninput="updateAntagonis(this.value)">
+                                    <span>Ekstensi (Lurus)</span>
+                                </div>
+                            </div>
+                            
+                            <div class="btn-group">
+                                <button class="btn-primary" onclick="animateAntagonis(100)">Tekuk Lengan</button>
+                                <button class="btn-secondary" onclick="animateAntagonis(0)">Luruskan</button>
+                                <button class="btn-secondary" onclick="toggleAutoAntagonis()">Auto</button>
+                            </div>
+                            
+                            <div class="status-box">
+                                <div class="status-item status-biceps" id="statusBiceps">
+                                    <div class="status-title" style="color: #e74c3c;">💪 Otot Bisep</div>
+                                    <div class="status-text" id="textBiceps">Berelaksasi</div>
+                                </div>
+                                <div class="status-item status-triceps" id="statusTriceps">
+                                    <div class="status-title" style="color: #3498db;">🦾 Otot Trisep</div>
+                                    <div class="status-text" id="textTriceps">Berelaksasi</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="explanation">
+                            <h3>📚 Apa itu Gerak Antagonis?</h3>
+                            <p>
+                                <span class="highlight">Gerak antagonis</span> adalah gerak dua otot yang <b>saling berlawanan</b>. 
+                                Ketika satu otot berkontraksi (mengecil), otot lainnya berelaksasi (mengendur).
+                            </p>
+                            <ul>
+                                <li><b>Otot Bisep</b> (merah): Berkontraksi saat menekuk lengan (fleksi)</li>
+                                <li><b>Otot Trisep</b> (biru): Berkontraksi saat meluruskan lengan (ekstensi)</li>
+                                <li>Keduanya <b>tidak pernah</b> berkontraksi bersamaan!</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- TAB 2: GERAK SINERGIS -->
+            <div id="sinergis" class="tab-content">
+                <div class="split-layout">
+                    <!-- Visualisasi -->
+                    <div class="viz-box">
+                        <div class="viz-title">Gerak Sinergis: Pronator Teres & Kuadratus</div>
+                        <div class="position-indicator" id="posIndicatorSin">Posisi: Supinasi (Menengadah)</div>
+                        <div class="arm-container">
+                            <svg viewBox="0 0 350 400" preserveAspectRatio="xMidYMid meet">
+                                <defs>
+                                    <linearGradient id="pronatorGradient1" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" style="stop-color:#bb8fce;stop-opacity:0.9" />
+                                        <stop offset="100%" style="stop-color:#9b59b6;stop-opacity:0.7" />
+                                    </linearGradient>
+                                    <linearGradient id="pronatorGradient2" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" style="stop-color:#d7bde2;stop-opacity:0.9" />
+                                        <stop offset="100%" style="stop-color:#8e44ad;stop-opacity:0.7" />
+                                    </linearGradient>
+                                </defs>
+                                
+                                <!-- Tulang Lengan Atas -->
+                                <rect x="155" y="50" width="40" height="140" rx="10" class="bone"/>
+                                
+                                <!-- Sendi Siku -->
+                                <circle cx="175" cy="190" r="20" class="joint"/>
+                                
+                                <!-- Kelompok Lengan Bawah dengan Transform -->
+                                <g id="forearmSinergis" style="transform-origin: 175px 190px; transition: transform 0.5s ease;">
+                                    <!-- Tulang Lengan Bawah -->
+                                    <rect x="160" y="190" width="30" height="150" rx="8" class="bone"/>
+                                    
+                                    <!-- Telapak Tangan -->
+                                    <g id="handGroup">
+                                        <rect x="155" y="340" width="40" height="35" rx="8" class="hand-palm"/>
+                                        <text x="175" y="362" text-anchor="middle" fill="white" font-size="11" font-weight="600">TELAPAK</text>
+                                        <!-- Jari-jari -->
+                                        <rect x="160" y="375" width="6" height="15" rx="3" fill="#f39c12"/>
+                                        <rect x="169" y="375" width="6" height="15" rx="3" fill="#f39c12"/>
+                                        <rect x="178" y="375" width="6" height="15" rx="3" fill="#f39c12"/>
+                                        <rect x="187" y="375" width="6" height="15" rx="3" fill="#f39c12"/>
+                                    </g>
+                                    
+                                    <!-- Otot Pronator Teres -->
+                                    <path id="pronatorTeres" class="muscle pronator-teres" 
+                                          d="M 155 200 Q 125 250 155 300 Q 175 250 175 200 Z"/>
+                                    
+                                    <!-- Otot Pronator Kuadratus -->
+                                    <path id="pronatorQuadratus" class="muscle pronator-quadratus" 
+                                          d="M 195 200 Q 225 250 195 300 Q 175 250 175 200 Z"/>
+                                </g>
+                                
+                                <!-- Arah Rotasi Indicator -->
+                                <g id="rotationIndicator" opacity="0">
+                                    <path d="M 250 160 Q 280 190 250 220" fill="none" stroke="#9b59b6" stroke-width="3" stroke-dasharray="5,5"/>
+                                    <text x="290" y="195" fill="#9b59b6" font-size="12" font-weight="600">PRONASI ↻</text>
+                                </g>
+                            </svg>
+                        </div>
+                        
+                        <div class="legend">
+                            <div class="legend-item">
+                                <div class="legend-color" style="background: #bb8fce; border-color: #9b59b6;"></div>
+                                <span>Pronator Teres</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color" style="background: #d7bde2; border-color: #8e44ad;"></div>
+                                <span>Pronator Kuadratus</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Kontrol & Penjelasan -->
+                    <div>
+                        <div class="controls">
+                            <div class="control-group">
+                                <label class="control-label">🎮 Kontrol Gerakan Pronasi (Rotasi Telapak)</label>
+                                <div class="slider-container">
+                                    <span>Supinasi (↑)</span>
+                                    <input type="range" id="sliderSinergis" min="0" max="100" value="0" oninput="updateSinergis(this.value)">
+                                    <span>Pronasi (↓)</span>
+                                </div>
+                            </div>
+                            
+                            <div class="btn-group">
+                                <button class="btn-primary" onclick="animateSinergis(100)">Menelungkupkan</button>
+                                <button class="btn-secondary" onclick="animateSinergis(0)">Menengadahkan</button>
+                                <button class="btn-secondary" onclick="toggleAutoSinergis()">Auto</button>
+                            </div>
+                            
+                            <div class="status-box">
+                                <div class="status-item status-pronator1" id="statusTeres">
+                                    <div class="status-title" style="color: #9b59b6;">🔧 Pronator Teres</div>
+                                    <div class="status-text" id="textTeres">Berelaksasi</div>
+                                </div>
+                                <div class="status-item status-pronator2" id="statusQuadratus">
+                                    <div class="status-title" style="color: #8e44ad;">⚙️ Pronator Kuadratus</div>
+                                    <div class="status-text" id="textQuadratus">Berelaksasi</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="explanation">
+                            <h3>📚 Apa itu Gerak Sinergis?</h3>
+                            <p>
+                                <span class="highlight">Gerak sinergis</span> adalah gerak dua atau lebih otot yang <b>bekerja sama</b> 
+                                dalam arah gerak yang sama, sehingga menghasilkan gerakan yang searah.
+                            </p>
+                            <ul>
+                                <li><b>Pronator Teres & Kuadratus</b> bekerja <b>bersama-sama</b></li>
+                                <li>Keduanya berkontraksi secara <b>serentak</b> untuk menelungkupkan telapak tangan (pronasi)</li>
+                                <li>Keduanya berelaksasi bersama saat menengadahkan telapak (supinasi)</li>
+                                <li><b>Perhatikan:</b> Lengan bawah berputar, bukan menekuk!</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- TAB 3: PERBANDINGAN -->
+            <div id="comparison" class="tab-content">
+                <h2 style="text-align: center; color: #667eea; margin-bottom: clamp(20px, 5vw, 30px); font-size: clamp(1.3rem, 4vw, 1.8rem);">
+                    📊 Perbandingan Gerak Sinergis vs Antagonis
+                </h2>
+                
+                <div class="comparison-section">
+                    <table class="comparison-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 20%;">Aspek</th>
+                                <th style="width: 40%;">Gerak Antagonis</th>
+                                <th style="width: 40%;">Gerak Sinergis</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><b>Definisi</b></td>
+                                <td>Gerak dua otot yang <b>saling berlawanan</b></td>
+                                <td>Gerak dua otot yang <b>searah/bekerja sama</b></td>
+                            </tr>
+                            <tr>
+                                <td><b>Cara Kerja</b></td>
+                                <td>Satu kontraksi, satu relaksasi (bergantian)</td>
+                                <td>Keduanya kontraksi bersama atau relaksasi bersama</td>
+                            </tr>
+                            <tr>
+                                <td><b>Contoh Otot</b></td>
+                                <td>Bisep & Trisep (lengan atas)</td>
+                                <td>Pronator Teres & Pronator Kuadratus (lengan bawah)</td>
+                            </tr>
+                            <tr>
+                                <td><b>Contoh Gerakan</b></td>
+                                <td>Menekuk vs Meluruskan lengan</td>
+                                <td>Menelungkupkan telapak tangan (rotasi)</td>
+                            </tr>
+                            <tr>
+                                <td><b>Arah Gerak</b></td>
+                                <td>Bolak-balik (fleksi-ekstensi)</td>
+                                <td>Searah (rotasi/pronasi)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="quiz-box">
+                    <div class="quiz-question">📝 Quiz Cepat: Otot apa yang berkontraksi saat kamu mengangkat beban dengan tangan (fleksi siku)?</div>
+                    <div class="quiz-options">
+                        <div class="quiz-option" onclick="checkAnswer(this, false)">A. Otot Trisep saja</div>
+                        <div class="quiz-option" onclick="checkAnswer(this, true)">B. Otot Bisep (Bisep berkontraksi, Trisep berelaksasi)</div>
+                        <div class="quiz-option" onclick="checkAnswer(this, false)">C. Bisep dan Trisep berkontraksi bersama</div>
+                        <div class="quiz-option" onclick="checkAnswer(this, false)">D. Tidak ada otot yang bekerja</div>
+                    </div>
+                    <div id="quizFeedback" style="display: none;"></div>
+                </div>
+                
+                <div class="explanation" style="margin-top: clamp(25px, 6vw, 40px);">
+                    <h3>💡 Tips Mengingat untuk Presentasi ke Teman:</h3>
+                    <ul>
+                        <li><b>Antagonis = Anti (Lawan)</b>: Ingat "Bisep vs Trisep" seperti hero vs villain, saling lawan!</li>
+                        <li><b>Sinergis = Sinergi (Kerja Sama)</b>: Ingat "Pronator" seperti tim yang bekerja sama menelungkupkan tangan.</li>
+                        <li>Analogi: Antagonis seperti tuas yang bolak-balik, Sinergis seperti dua orang mendorong mobil yang sama arah.</li>
+                        <li><b>Bedakan geraknya:</b> Antagonis = menekuk/meluruskan (gerak angular), Sinergis = memutar (rotasi)!</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State variables
+        let autoIntervalAntagonis = null;
+        let autoIntervalSinergis = null;
+        
+        // Tab switching
+        function switchTab(tabName) {
+            // Update tab buttons
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            event.target.closest('.tab').classList.add('active');
+            
+            // Update content
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            
+            // Stop auto animations when switching
+            stopAutoAntagonis();
+            stopAutoSinergis();
+        }
+        
+        // GERAK ANTAGONIS FUNCTIONS
+        function updateAntagonis(value) {
+            const angle = value * 1.3;
+            const forearm = document.getElementById('forearmAntagonis');
+            const biceps = document.getElementById('bicepsMuscle');
+            const triceps = document.getElementById('tricepsMuscle');
+            const statusBiceps = document.getElementById('statusBiceps');
+            const statusTriceps = document.getElementById('statusTriceps');
+            const textBiceps = document.getElementById('textBiceps');
+            const textTriceps = document.getElementById('textTriceps');
+            const posIndicator = document.getElementById('posIndicatorAnt');
+            
+            forearm.setAttribute('transform', `rotate(${-angle}, 175, 190)`);
+            
+            if (value < 20) {
+                posIndicator.textContent = 'Posisi: Ekstensi (Lurus)';
+                posIndicator.style.color = '#3498db';
+            } else if (value > 80) {
+                posIndicator.textContent = 'Posisi: Fleksi (Tekuk)';
+                posIndicator.style.color = '#e74c3c';
+            } else {
+                posIndicator.textContent = 'Posisi: Netral';
+                posIndicator.style.color = '#667eea';
+            }
+            
+            if (value > 60) {
+                biceps.classList.add('contracted');
+                biceps.classList.remove('relaxed');
+                triceps.classList.add('relaxed');
+                triceps.classList.remove('contracted');
+                
+                statusBiceps.classList.add('active');
+                statusTriceps.classList.remove('active');
+                textBiceps.textContent = 'BERKONTRAKSI (Aktif)';
+                textTriceps.textContent = 'BERELAKSASI (Pasif)';
+            } else if (value < 30) {
+                triceps.classList.add('contracted');
+                triceps.classList.remove('relaxed');
+                biceps.classList.add('relaxed');
+                biceps.classList.remove('contracted');
+                
+                statusTriceps.classList.add('active');
+                statusBiceps.classList.remove('active');
+                textTriceps.textContent = 'BERKONTRAKSI (Aktif)';
+                textBiceps.textContent = 'BERELAKSASI (Pasif)';
+            } else {
+                biceps.classList.remove('contracted', 'relaxed');
+                triceps.classList.remove('contracted', 'relaxed');
+                statusBiceps.classList.remove('active');
+                statusTriceps.classList.remove('active');
+                textBiceps.textContent = 'Netral';
+                textTriceps.textContent = 'Netral';
+            }
+        }
+        
+        function animateAntagonis(targetValue) {
+            const slider = document.getElementById('sliderAntagonis');
+            const startValue = parseInt(slider.value);
+            const diff = targetValue - startValue;
+            const duration = 1000;
+            const startTime = performance.now();
+            
+            function animate(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const easeProgress = 1 - Math.pow(1 - progress, 3);
+                const current = startValue + (diff * easeProgress);
+                
+                slider.value = current;
+                updateAntagonis(current);
+                
+                if (progress < 1) {
+                    requestAnimationFrame(animate);
+                }
+            }
+            
+            requestAnimationFrame(animate);
+        }
+        
+        function toggleAutoAntagonis() {
+            if (autoIntervalAntagonis) {
+                stopAutoAntagonis();
+            } else {
+                let direction = 1;
+                autoIntervalAntagonis = setInterval(() => {
+                    const slider = document.getElementById('sliderAntagonis');
+                    let value = parseInt(slider.value) + (direction * 2);
+                    if (value >= 100) {
+                        value = 100;
+                        direction = -1;
+                    } else if (value <= 0) {
+                        value = 0;
+                        direction = 1;
+                    }
+                    slider.value = value;
+                    updateAntagonis(value);
+                }, 50);
+            }
+        }
+        
+        function stopAutoAntagonis() {
+            if (autoIntervalAntagonis) {
+                clearInterval(autoIntervalAntagonis);
+                autoIntervalAntagonis = null;
+            }
+        }
+        
+        // GERAK SINERGIS FUNCTIONS
+        function updateSinergis(value) {
+            const rotation = value * 1.8;
+            const forearm = document.getElementById('forearmSinergis');
+            const teres = document.getElementById('pronatorTeres');
+            const quadratus = document.getElementById('pronatorQuadratus');
+            const rotationIndicator = document.getElementById('rotationIndicator');
+            const statusTeres = document.getElementById('statusTeres');
+            const statusQuadratus = document.getElementById('statusQuadratus');
+            const textTeres = document.getElementById('textTeres');
+            const textQuadratus = document.getElementById('textQuadratus');
+            const posIndicator = document.getElementById('posIndicatorSin');
+            
+            forearm.style.transform = `rotate(${rotation}deg)`;
+            
+            if (value < 20) {
+                posIndicator.textContent = 'Posisi: Supinasi (Menengadah ↑)';
+                posIndicator.style.color = '#667eea';
+            } else if (value > 80) {
+                posIndicator.textContent = 'Posisi: Pronasi (Menelungkup ↓)';
+                posIndicator.style.color = '#9b59b6';
+            } else {
+                posIndicator.textContent = 'Posisi: Netral';
+                posIndicator.style.color = '#f39c12';
+            }
+            
+            if (value > 30) {
+                rotationIndicator.setAttribute('opacity', '1');
+            } else {
+                rotationIndicator.setAttribute('opacity', '0');
+            }
+            
+            if (value > 50) {
+                teres.classList.add('contracted');
+                quadratus.classList.add('contracted');
+                teres.classList.remove('relaxed');
+                quadratus.classList.remove('relaxed');
+                
+                statusTeres.classList.add('active');
+                statusQuadratus.classList.add('active');
+                textTeres.textContent = 'BERKONTRAKSI BERSAMA';
+                textQuadratus.textContent = 'BERKONTRAKSI BERSAMA';
+            } else {
+                teres.classList.remove('contracted');
+                quadratus.classList.remove('contracted');
+                teres.classList.add('relaxed');
+                quadratus.classList.add('relaxed');
+                
+                statusTeres.classList.remove('active');
+                statusQuadratus.classList.remove('active');
+                textTeres.textContent = 'BERELAKSASI BERSAMA';
+                textQuadratus.textContent = 'BERELAKSASI BERSAMA';
+            }
+        }
+        
+        function animateSinergis(targetValue) {
+            const slider = document.getElementById('sliderSinergis');
+            const startValue = parseInt(slider.value);
+            const diff = targetValue - startValue;
+            const duration = 1000;
+            const startTime = performance.now();
+            
+            function animate(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const easeProgress = 1 - Math.pow(1 - progress, 3);
+                const current = startValue + (diff * easeProgress);
+                
+                slider.value = current;
+                updateSinergis(current);
+                
+                if (progress < 1) {
+                    requestAnimationFrame(animate);
+                }
+            }
+            
+            requestAnimationFrame(animate);
+        }
+        
+        function toggleAutoSinergis() {
+            if (autoIntervalSinergis) {
+                stopAutoSinergis();
+            } else {
+                let direction = 1;
+                autoIntervalSinergis = setInterval(() => {
+                    const slider = document.getElementById('sliderSinergis');
+                    let value = parseInt(slider.value) + (direction * 2);
+                    if (value >= 100) {
+                        value = 100;
+                        direction = -1;
+                    } else if (value <= 0) {
+                        value = 0;
+                        direction = 1;
+                    }
+                    slider.value = value;
+                    updateSinergis(value);
+                }, 50);
+            }
+        }
+        
+        function stopAutoSinergis() {
+            if (autoIntervalSinergis) {
+                clearInterval(autoIntervalSinergis);
+                autoIntervalSinergis = null;
+            }
+        }
+        
+        // Quiz function
+        function checkAnswer(element, isCorrect) {
+            const options = document.querySelectorAll('.quiz-option');
+            const feedback = document.getElementById('quizFeedback');
+            
+            options.forEach(opt => {
+                opt.style.pointerEvents = 'none';
+                if (opt === element) {
+                    opt.classList.add(isCorrect ? 'correct' : 'wrong');
+                }
+            });
+            
+            feedback.style.display = 'block';
+            if (isCorrect) {
+                feedback.style.background = '#d4edda';
+                feedback.style.color = '#155724';
+                feedback.textContent = '✅ Benar! Saat fleksi (mengangkat beban), Bisep berkontraksi dan Trisep berelaksasi. Ini adalah gerak antagonis!';
+            } else {
+                feedback.style.background = '#f8d7da';
+                feedback.style.color = '#721c24';
+                feedback.textContent = '❌ Salah. Ingat: Gerak antagonis = satu kontraksi, satu relaksasi. Saat menekuk lengan, Bisep yang berkontraksi!';
+            }
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            updateAntagonis(0);
+            updateSinergis(0);
+        });
+        
+        // Handle resize
+        let resizeTimer;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => {
+                // Force redraw if needed
+                updateAntagonis(document.getElementById('sliderAntagonis').value);
+                updateSinergis(document.getElementById('sliderSinergis').value);
+            }, 250);
+        });
+        
+        // Prevent zoom on double tap for iOS
+        let lastTouchEnd = 0;
+        document.addEventListener('touchend', (e) => {
+            const now = Date.now();
+            if (now - lastTouchEnd <= 300) {
+                e.preventDefault();
+            }
+            lastTouchEnd = now;
+        }, false);
+    </script>
+</body>
+</html>
